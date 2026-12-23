@@ -17,6 +17,11 @@ def test_dump_with_nulls_quotes_and_line_breaks():
         ['a2', 'N', '', None]]
 
 
+def test_last_row_survives_an_empty_field_at_the_end():
+    assert parse_dump('"a","b"\n"c",') == [['a', 'b'], ['c', '']]
+    assert parse_dump('"a",\n') == [['a', '']]
+
+
 def test_import_keeps_title_body_and_subreddit(store, tmp_path):
     dump = tmp_path / 'dump.csv'
     dump.write_text('"a1","A title",\\N,\\N,\\N,\\N,"1757000000",\\N,'

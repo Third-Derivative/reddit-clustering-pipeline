@@ -1,5 +1,6 @@
 """The scraper, with a stand-in for Reddit."""
 import re
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -54,6 +55,26 @@ def test_no_author_is_kept_and_image_text_is_optional(tmp_path):
     assert 'somebody' not in str(kept) and kept['ocr_text'] == ''
     kept = scrape_posts.to_post(post, 'a', read_image=lambda url: 'words')
     assert kept['ocr_text'] == 'words'
+
+
+def test_missing_tesseract_stops_the_run(monkeypatch):
+    class TesseractNotFoundError(OSError):
+        pass
+
+    def read(image):
+        raise TesseractNotFoundError
+
+    monkeypatch.setitem(sys.modules, 'pytesseract', SimpleNamespace(
+        image_to_string=read, TesseractError=RuntimeError,
+        TesseractNotFoundError=TesseractNotFoundError))
+    monkeypatch.setitem(sys.modules, 'requests', SimpleNamespace(
+        RequestException=ValueError, get=lambda url, timeout: SimpleNamespace(
+            content=b'', raise_for_status=lambda: None)))
+    image = SimpleNamespace(open=lambda data: data,
+                            DecompressionBombError=ArithmeticError)
+    monkeypatch.setitem(sys.modules, 'PIL', SimpleNamespace(Image=image))
+    with pytest.raises(SystemExit, match='Tesseract'):
+        scrape_posts.image_text('https://i.example/p.png')
 
 
 def test_no_login_in_the_code():

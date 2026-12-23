@@ -32,6 +32,23 @@
 - With 5,000 real posts, importing takes 2 seconds, training 14 and sorting one
   new post 1 (four-core machine). Training is done rarely, so it was left alone.
 
+## 2026-12-23: every number checked a second way
+
+- Group sizes, keywords, stability, silhouette and the match with subreddits
+  were worked out again with separate code. All agree.
+- The first version's range (0.185 to 0.288) came from five seeds. Over 30 seeds
+  it is 0.11 to 0.30. The README also has a yardstick now: "has a body or not"
+  scores 0.34, above the groups' 0.29.
+- `--classify` splits titles written as one word, as training does. A text with
+  only a link or a mention in it gets no group.
+- A dump that ends on an empty field lost its last row. It no longer does. The
+  real export doesn't end that way.
+- `a <b && c> d` was still deleted as an HTML tag.
+- With `--ocr` and no Tesseract, the scraper now stops and says so. It used to
+  skip every image.
+- Another number of processor threads moves a few posts between groups. The
+  README says so.
+
 ## What went wrong, and next time
 
 In the class version:
@@ -39,6 +56,11 @@ In the class version:
 - New posts could land next to groups that belonged to an older model.
 - The number of groups was picked by hand, and k-means ran from one start.
 - Sorting a new post broke with a newer scikit-learn, and no test noticed.
+
+In the final version, until December 23:
+
+- The match with subreddits was shown without a simple yardstick next to it, so
+  0.29 looked better than it is.
 
 Next time:
 

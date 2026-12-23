@@ -172,7 +172,8 @@ def main(argv=None):
                 post['cluster_id'] for post in store.posts()))
         if args.classify is not None:
             grouper = PostGrouper.load(args.models)
-            group = grouper.assign([grouper.text.tokenize(args.classify)])[0]
+            group = grouper.assign([grouper.words(
+                {'title': args.classify, 'body': ''})])[0]
             if group is None:
                 print('No group: none of these words were in the posts.')
             else:

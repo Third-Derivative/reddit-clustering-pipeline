@@ -79,14 +79,19 @@ class PostGrouper:
         return labels
 
     def assign(self, docs):
-        """Group of each new post; None when it has no known word."""
+        """Group of each new post; None when it has no known word.
+
+        Links and mentions don't count here, since they say nothing about the
+        topic.
+        """
         if self.kmeans is None:
             raise RuntimeError('No groups yet. Run --train first.')
         if not docs:
             return []
-        vectors = self.vectors(docs)
-        labels = self.kmeans.predict(vectors)
-        return [int(g) if v.any() else None for g, v in zip(labels, vectors)]
+        labels = self.kmeans.predict(self.vectors(docs))
+        known = set(self.tfidf.vocabulary_) - PLACEHOLDERS
+        return [int(group) if known.intersection(doc) else None
+                for group, doc in zip(labels, docs)]
 
     def save(self, folder):
         """Keep the model on this computer. Never load one from elsewhere."""

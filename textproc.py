@@ -24,7 +24,7 @@ _URL = re.compile(r'https?://\S+|www\.\S+')
 _MENTION = re.compile(r'(?<![\w/])/?u/[\w-]+')
 _SUBREDDIT = re.compile(r'(?<![\w/])/?r/\w+')
 _TAG = re.compile(r'</?(?:a|b|br|code|div|em|i|img|li|ol|p|pre|span|strong|'
-                  r'table|td|tr|ul)(?:\s[^<>]*)?/?>', re.IGNORECASE)
+                  r'table|td|tr|ul)(?:\s+[a-z][^<>]*)?\s*/?>', re.IGNORECASE)
 _CPP = re.compile(r'\bc\+\+', re.IGNORECASE)
 _CSHARP = re.compile(r'\bc#', re.IGNORECASE)
 _ONE_WORD = re.compile(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])')

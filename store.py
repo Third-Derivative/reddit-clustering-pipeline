@@ -49,6 +49,8 @@ def parse_dump(text):
         elif text[pos] != ',':
             raise ValueError(f'Unexpected character at offset {pos}')
         pos += 1
+    if row:  # The text ended on a comma, so its last field is empty.
+        rows.append(row + [''])
     return rows
 
 

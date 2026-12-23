@@ -32,6 +32,9 @@ def test_code_between_angle_brackets_survives(text):
     words = text.tokenize('if a < banana and cherry > date use vector<string>')
     assert {'banana', 'cherry', 'string'} <= set(words)
     assert text.tokenize('<b>bold</b><br/>text') == ['bold', 'text']
+    assert 'crash' in text.tokenize('if (a <b && crash> 2)')
+    assert text.tokenize('<a href="x.y">link</a><br />text') == [
+        'link', 'text']
 
 
 def test_filler_words_and_curly_quotes_are_dropped(text):

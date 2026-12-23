@@ -58,7 +58,10 @@ def image_text(url):
         reply.raise_for_status()
         return pytesseract.image_to_string(
             Image.open(BytesIO(reply.content))).strip()
-    except (requests.RequestException, OSError,
+    except pytesseract.TesseractNotFoundError:
+        raise SystemExit('--ocr needs the program Tesseract. Install it, or '
+                         'leave out --ocr.') from None
+    except (requests.RequestException, OSError, Image.DecompressionBombError,
             pytesseract.TesseractError) as error:
         print(f'  image skipped: {type(error).__name__}', file=sys.stderr)
         return ''

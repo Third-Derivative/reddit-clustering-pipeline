@@ -29,8 +29,9 @@ than one group; the final step repeats one ("work"). Full lists:
 `results/keywords_before_after.csv`.
 
 The first step counted raw words and ignored the word list used for grouping.
-The final step uses the same words as the grouping, and ranks them by how much
-more often a group's posts hold them than other posts do.
+The final step uses the same words as the grouping. It ranks a word by the
+number of posts in the group that hold it, times the logarithm of how much more
+common it is there than in other posts.
 
 **Number of groups.** It used to be picked by hand. Now the program tries 4 to
 12, regroups random 80% samples of the posts, and takes the number whose
@@ -39,9 +40,12 @@ next best was 0.81). See `results/group_counts.csv`.
 
 **Outside check.** The groups match the subreddits the posts came from only
 partly: 0.29 on a scale where 0 is chance and 1 is perfect (adjusted mutual
-information). The first version's grouping, with five groups, ranged from 0.185
-to 0.288 depending on the random seed; the final one stays between 0.291 and
-0.293.
+information). That is a weak match. Sorting the same posts only by whether they
+have a body scores 0.34, because some subreddits have only titles. What improved
+is that the result no longer hangs on the random seed. Over 30 seeds the first
+version's grouping, with five groups, ranged from 0.11 to 0.30 (middle value
+0.26); the final one stays between 0.289 and 0.294. The first version always used
+the same seed, 42, which gives it 0.27.
 
 ## Run it
 
@@ -68,6 +72,12 @@ then places new posts every five minutes. It does not fetch them itself.
 - Group 3 is a leftover group: 44% of the posts, four in five of them without
   a body. Its keywords name a few news stories, not one topic.
 - Every text with at least one known word gets a group, even when it fits none.
+- Training leaves out reposts and posts under three words. `--update` gives them
+  a group as well, so the sizes shown after it add up to more: 4,943 posts in
+  place of 4,541.
+- The figures here come from one processor thread (`OMP_NUM_THREADS=1`). With
+  other settings a few posts change groups (group 3 had 1,992 to 1,999) and the
+  stability scores move by up to 0.04. Five groups won every time.
 - The silhouette score is low for every number of groups (below 0.07), so the
   groups blend into each other.
 - Not tested: fetching from Reddit, and reading text in images. The tests use

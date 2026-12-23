@@ -9,8 +9,10 @@ import cluster_posts
 from grouping import (PostGrouper, compare_group_counts, most_stable,
                       telling_words, training_posts)
 from store import PostStore
+from textproc import URL
 
 SAMPLE = Path(__file__).parent.parent / 'data' / 'sample_posts.csv'
+DOCS_WITH_LINKS = [[URL, 'job', 'pay']] * 4 + [['model', 'loss']] * 6
 
 
 @pytest.fixture(scope='module')
@@ -52,6 +54,25 @@ def test_classify_prints_a_group_and_admits_unknown_words(trained, capsys):
     assert capsys.readouterr().out.startswith('Group ')
     assert cluster_posts.main(base + ['--classify', 'qwzx blorp']) == 0
     assert capsys.readouterr().out.startswith('No group')
+
+
+def test_a_link_alone_is_not_a_topic(trained):
+    folder, _ = trained
+    grouper = PostGrouper.load(folder / 'models')
+    grouper.fit_groups(grouper.fit_vectors(DOCS_WITH_LINKS), DOCS_WITH_LINKS,
+                       2)
+    assert URL in grouper.tfidf.vocabulary_
+    assert grouper.assign([[URL], [URL, 'qwzx']]) == [None, None]
+    assert grouper.assign([[URL, 'job']])[0] is not None
+
+
+def test_classify_splits_titles_written_as_one_word(trained, capsys):
+    _, base = trained
+    answers = []
+    for title in ('pythonCourseInterview', 'python course interview'):
+        assert cluster_posts.main(base + ['--classify', title]) == 0
+        answers.append(capsys.readouterr().out)
+    assert answers[0] == answers[1] and answers[0].startswith('Group ')
 
 
 def test_live_loop_places_new_posts(trained):
