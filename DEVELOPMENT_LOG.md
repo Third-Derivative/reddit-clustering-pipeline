@@ -26,3 +26,24 @@
 - Renamed `clust_improved.py` to `cluster_posts.py` and `reddit_scraper_v2.py`
   to `scrape_posts.py`.
 - Added tests and a made-up sample file.
+
+## 2026-12-23: speed checked, nothing changed
+
+- With 5,000 real posts, importing takes 2 seconds, training 14 and sorting one
+  new post 1 (four-core machine). Training is done rarely, so it was left alone.
+
+## What went wrong, and next time
+
+In the class version:
+
+- New posts could land next to groups that belonged to an older model.
+- The number of groups was picked by hand, and k-means ran from one start.
+- Sorting a new post broke with a newer scikit-learn, and no test noticed.
+
+Next time:
+
+- Save the model and its groups together, or not at all.
+- Test the whole path on a tiny file: import, train, sort one post.
+- Ask whether the groups stay the same when a fifth of the posts is left out.
+- Keep logins in the environment and people's names out of the data from the
+  first commit.
