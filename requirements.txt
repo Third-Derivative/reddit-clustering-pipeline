@@ -1,0 +1,13 @@
+numpy
+scikit-learn
+joblib
+nltk
+pytest
+
+# Only for scrape_posts.py
+praw
+
+# Only for scrape_posts.py --ocr (also needs the Tesseract program)
+requests
+Pillow
+pytesseract
